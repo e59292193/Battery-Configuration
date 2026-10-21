@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jayden的智能配置计算引擎 | Ni-Zn Battery Configuration Calculator</title>
+    <title>gerchamp国际业务部锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>
     <!-- ══ CDN 依赖：零构建，全部运行时引入 ══ -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -568,15 +568,10 @@
                         <i data-lucide="calculator" class="h-5 w-5 text-white"></i>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold text-ink">Jayden的智能配置计算引擎</h2>
+                        <h2 class="text-lg font-bold text-ink">gerchamp国际业务部锌镍电池配置计算网页</h2>
                         <p class="text-xs text-ink3">Sizing Calculator — 基于手动配置的实时校验与满足率测算</p>
                     </div>
                     <div class="ml-auto flex items-center gap-2">
-                        <button type="button" id="aiToggleBtn" title="打开 / 关闭 AI 辅助分析" aria-label="AI 辅助分析"
-                            class="btn btn-accent px-3 py-2 text-xs">
-                            <i data-lucide="sparkles" class="h-4 w-4"></i>
-                            <span>AI 辅助分析</span>
-                        </button>
                         <!-- ── 语言切换 Language Switcher ── -->
                         <div class="relative" id="langPickerWrap">
                             <button type="button" id="langPickerBtn" title="切换语言 / Language" aria-label="切换语言"
@@ -6102,7 +6097,7 @@ try { currentLang = localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) {}
 
 const I18N = {
     zh: {
-        app_title: 'Jayden的智能配置计算引擎',
+        app_title: 'gerchamp国际业务部锌镍电池配置计算网页',
         app_subtitle: 'Sizing Calculator — 基于手动配置的实时校验与满足率测算',
         ai_toggle: 'AI 辅助分析',
         tab_power: '<span>⚡</span> 功率验证模式',
@@ -6211,7 +6206,7 @@ const I18N = {
         sec_config_details: '配置详情 Configuration Details'
     },
     en: {
-        app_title: "Jayden's Intelligent Sizing Engine",
+        app_title: "gerchamp International Business Department Ni-Zn Battery Configuration Calculator",
         app_subtitle: 'Ni-Zn Battery Sizing Calculator — Real-time Verification & Satisfaction Estimation',
         ai_toggle: 'AI Analysis',
         tab_power: '<span>⚡</span> Power Mode',
@@ -6328,8 +6323,8 @@ function applyLanguage(lang) {
     const isEn = (currentLang === 'en');
     document.documentElement.lang = isEn ? 'en' : 'zh-CN';
     document.title = isEn
-        ? "Jayden's Intelligent Sizing Engine | Ni-Zn Battery Configuration Calculator"
-        : "Jayden的智能配置计算引擎 | Ni-Zn Battery Configuration Calculator";
+        ? "gerchamp International Business Department Ni-Zn Battery Configuration Calculator"
+        : "gerchamp国际业务部锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator";
 
     const label = document.getElementById('langPickerLabel');
     if (label) label.textContent = isEn ? 'English' : '中文';
@@ -6660,8 +6655,8 @@ applyLanguage(currentLang);
 const AI_OPEN_KEY = 'nizn_ai_open_v1';
 const AI_W_KEY = 'nizn_ai_w_v1';
 const appShell = document.getElementById('appShell');
-let aiOpen = true;
-try { aiOpen = localStorage.getItem(AI_OPEN_KEY) !== '0'; } catch (e) {}
+// AI 入口暂时移除：启动时始终收起，不恢复历史展开状态；保留侧边栏实现。
+let aiOpen = false;
 // 窄屏初始收起抽屉，避免遮挡计算界面
 if (window.innerWidth < 1024) aiOpen = false;
 
@@ -6673,7 +6668,7 @@ function setAiOpen(open) {
     try { localStorage.setItem(AI_OPEN_KEY, aiOpen ? '1' : '0'); } catch (e) {}
 }
 setAiOpen(aiOpen);
-document.getElementById('aiToggleBtn').addEventListener('click', () => setAiOpen(!aiOpen));
+document.getElementById('aiToggleBtn')?.addEventListener('click', () => setAiOpen(!aiOpen));
 document.getElementById('aiCloseBtn').addEventListener('click', () => setAiOpen(false));
 document.getElementById('aiOverlay').addEventListener('click', () => setAiOpen(false));
 

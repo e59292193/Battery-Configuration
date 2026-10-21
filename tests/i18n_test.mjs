@@ -29,6 +29,30 @@ assert.ok(html.includes('initLanguageEvents();'), '初始化流程必须调用 i
 assert.ok(html.includes('applyLanguage(currentLang);'), '初始化流程必须调用 applyLanguage(currentLang)');
 console.log('  ✓ 顶部语言切换器与导出模态框双语设置器 DOM 结构及逻辑函数完整');
 
+// 品牌与 AI 入口回归：隐藏入口，但保留 AI 实现；旧的展开记忆不能打开侧栏。
+assert.ok(!html.includes('id="aiToggleBtn"'), 'AI 辅助分析入口必须移除');
+assert.ok(html.includes('id="aiSidebar"'), 'AI 侧边栏实现必须保留');
+assert.ok(!html.includes('Jayden'), '当前页面及语言词条不能残留旧品牌');
+assert.ok(html.includes('<title>gerchamp国际业务部锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>'));
+assert.ok(html.includes("app_title: 'gerchamp国际业务部锌镍电池配置计算网页'"));
+assert.ok(html.includes('app_title: "gerchamp International Business Department Ni-Zn Battery Configuration Calculator"'));
+const sidebarInit = html.slice(html.indexOf("const AI_OPEN_KEY ="), html.indexOf('// ── 拖拽调宽'));
+for (const width of [390, 1440]) {
+    for (const saved of [null, '0', '1']) {
+        const classes = new Map();
+        const storage = new Map([['nizn_ai_open_v1', saved]]);
+        const element = { classList: { toggle: (name, on) => classes.set(name, on) }, addEventListener() {} };
+        new Function('document', 'window', 'localStorage', sidebarInit)(
+            { getElementById: id => id === 'aiToggleBtn' ? null : element, body: element },
+            { innerWidth: width },
+            { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) }
+        );
+        assert.equal(classes.get('ai-closed'), true, '首次加载或旧展开记忆下必须关闭侧栏');
+        assert.equal(classes.get('ai-open'), false, '移动端不能留下 AI 遮罩');
+    }
+}
+console.log('  ✓ 新品牌中英文词条、无 AI 入口及桌面/移动端历史状态回归通过');
+
 // 2. 模拟运行计算引擎并测试 getExportDataset
 console.log('\n2. 导出表格数据集双语生成校验:');
 
