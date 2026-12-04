@@ -33,8 +33,8 @@ console.log('  ✓ 顶部语言切换器与导出模态框双语设置器 DOM �
 assert.ok(!html.includes('id="aiToggleBtn"'), 'AI 辅助分析入口必须移除');
 assert.ok(html.includes('id="aiSidebar"'), 'AI 侧边栏实现必须保留');
 assert.ok(!html.includes('Jayden'), '当前页面及语言词条不能残留旧品牌');
-assert.ok(html.includes('<title>gerchamp国际业务部锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>'));
-assert.ok(html.includes("app_title: 'gerchamp国际业务部锌镍电池配置计算网页'"));
+assert.ok(html.includes('<title>杭州华塑科技锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>'));
+assert.ok(html.includes("app_title: '杭州华塑科技锌镍电池配置计算网页'"));
 assert.ok(html.includes('app_title: "gerchamp International Business Department Ni-Zn Battery Configuration Calculator"'));
 const sidebarInit = html.slice(html.indexOf("const AI_OPEN_KEY ="), html.indexOf('// ── 拖拽调宽'));
 for (const width of [390, 1440]) {

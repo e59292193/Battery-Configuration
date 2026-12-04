@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>gerchamp国际业务部锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>
+    <title>杭州华塑科技锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>
     <!-- ══ CDN 依赖：零构建，全部运行时引入 ══ -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -257,7 +257,8 @@
         .stat-title { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: rgb(var(--c-text-3)); }
         .stat-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.01em; color: rgb(var(--c-text)); }
         .stat-unit  { font-size: 0.875rem; font-weight: 500; color: rgb(var(--c-text-3)); }
-        .stat-hint  { margin-top: .25rem; font-size: 11px; font-family: 'JetBrains Mono', monospace; color: rgb(var(--c-text-3)); }
+        .stat-hint  { display: none; margin-top: .25rem; font-size: 11px; font-family: 'JetBrains Mono', monospace; color: rgb(var(--c-text-3)); }
+        body.show-calc-steps .stat-hint { display: block; }
         /* AI 填入后高亮闪烁 */
         .stat-card.flash { animation: cardFlash 1.6s ease 1; }
         @keyframes cardFlash {
@@ -568,10 +569,16 @@
                         <i data-lucide="calculator" class="h-5 w-5 text-white"></i>
                     </div>
                     <div>
-                        <h2 class="text-lg font-bold text-ink">gerchamp国际业务部锌镍电池配置计算网页</h2>
+                        <h2 class="text-lg font-bold text-ink">杭州华塑科技锌镍电池配置计算网页</h2>
                         <p class="text-xs text-ink3">Sizing Calculator — 基于手动配置的实时校验与满足率测算</p>
                     </div>
                     <div class="ml-auto flex items-center gap-2">
+                        <button type="button" id="toggleCalcStepsBtn" aria-pressed="false"
+                            class="btn btn-ghost px-3 py-2 text-xs flex items-center gap-1.5 cursor-pointer"
+                            title="显示或隐藏各数据下方的计算步骤">
+                            <i data-lucide="list-ordered" class="h-3.5 w-3.5 text-accent pointer-events-none"></i>
+                            <span id="toggleCalcStepsLabel" class="pointer-events-none">显示计算步骤</span>
+                        </button>
                         <!-- ── 语言切换 Language Switcher ── -->
                         <div class="relative" id="langPickerWrap">
                             <button type="button" id="langPickerBtn" title="切换语言 / Language" aria-label="切换语言"
@@ -676,7 +683,7 @@
                                             <input type="number" id="systemVoltage" value="480" step="12" min="100" class="inp">
                                             <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink3">V</span>
                                         </div>
-                                        <p class="hint">可由右侧电压范围反算: (下限+上限)/2 或按 ± 百分值反推</p>
+                                        <p class="hint hidden" id="hintSysVolt">可由右侧电压范围反算: (下限+上限)/2 或按 ± 百分值反推</p>
                                     </div>
                                     <!-- Power Factor -->
                                     <div class="space-y-1">
@@ -878,13 +885,13 @@
                                         <input type="number" id="epv" value="1.35" step="0.05" min="1.0" max="1.6" class="inp">
                                         <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-ink3">V</span>
                                     </div>
-                                    <p class="hint">单节电池截止电压: EPV × 8 = <span id="batteryEpvDisplay">10.80</span> V</p>
+                                    <p class="hint hidden" id="hintEpvBlock">单节电池截止电压: EPV × 8 = <span id="batteryEpvDisplay">10.80</span> V</p>
                                 </div>
                                 <!-- Cells per String -->
                                 <div class="space-y-1">
                                     <label class="lbl" for="cellsPerString">单组电芯总节数</label>
                                     <input type="number" id="cellsPerString" value="290" step="8" min="8" class="inp">
-                                    <p class="hint">自动默认: ⌊系统电压 / 1.65⌋ = <span id="autoCellsDisplay">290</span> 节 · 与块数联动 (节数 = 块数×8)</p>
+                                    <p class="hint hidden" id="hintAutoCells">自动默认: ⌊系统电压 / 1.65⌋ = <span id="autoCellsDisplay">290</span> 节 · 与块数联动 (节数 = 块数×8)</p>
                                     <p class="hint" id="cellsMultipleWarn" style="display:none;color:rgb(var(--c-bad))"></p>
                                 </div>
                                 <!-- Number of Strings (groups) -->
@@ -896,7 +903,7 @@
                                 <div class="space-y-1">
                                     <label class="lbl" for="blocksPerGroupDisplay">单组电池块数</label>
                                     <input type="number" id="blocksPerGroupDisplay" value="37" step="1" min="1" class="inp">
-                                    <p class="hint">默认 ⌈节数 / 8⌉，可手动调节；手动改动将令节数 = 块数×8 并重算</p>
+                                    <p class="hint hidden" id="hintBlocksPerGroup">默认 ⌈节数 / 8⌉，可手动调节；手动改动将令节数 = 块数×8 并重算</p>
                                 </div>
                             </div>
                         </div>
@@ -1031,7 +1038,7 @@
                                     <div class="h-1 flex-1 rounded-full" style="background:linear-gradient(90deg, rgb(var(--c-accent)/0.5), rgb(var(--c-accent)))"></div>
                                     <input type="number" id="vvUpsUpper" value="576" step="1" class="inp-sm w-24 px-2 py-0.5 text-center font-mono">
                                 </div>
-                                <p class="mt-1 text-[10px] text-accent">提示: 直接编辑上方上/下限电压，将按 ± 百分值自动反算「系统工作电压」。</p>
+                                <p class="mt-1 text-[10px] text-accent hidden" id="hintUpsRangeEdit">提示: 直接编辑上方上/下限电压，将按 ± 百分值自动反算「系统工作电压」。</p>
                             </div>
                             <!-- Battery String Range -->
                             <div class="space-y-2">
@@ -2706,6 +2713,17 @@ const BRIEF_EXPORT_PARAM_IDS = new Set([
     'dc_sat_ratio', 'dc_energy'
 ]);
 
+const BRAND_LOGOS = {
+    zh: 'data:image/png;base64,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',
+    en: 'data:image/png;base64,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'
+};
+function getReportLogoHtml(lang) {
+    const isEn = (lang === 'en');
+    const src = isEn ? BRAND_LOGOS.en : BRAND_LOGOS.zh;
+    const alt = isEn ? 'GERCHAMP' : 'HUASU';
+    return `<div style="background:#ffffff;padding:14px 24px 12px;border-bottom:3px solid #dd5800;display:flex;align-items:center;justify-content:space-between;"><img src="${src}" alt="${alt}" style="height:34px;width:auto;display:block;object-fit:contain;"><span style="font-size:11px;font-weight:600;color:#64748b;letter-spacing:0.4px;">${isEn ? 'GERCHAMP · Ni-Zn Battery System' : '杭州华塑科技 · 锌镍电池系统'}</span></div>`;
+}
+
 let exportModalState = {
     selectedIds: new Set(),
     allRows: [],
@@ -2781,27 +2799,30 @@ function comparisonReportDisclaimer(lang) {
 }
 function renderComparisonExportPreview(selectedRows,lang) {
     const en=lang==='en',esc=escapeHtml,t=(zh,eng)=>en?eng:zh;
-    const style='border:1px solid #d0d7de;padding:10px 12px;text-align:left;vertical-align:top;white-space:pre-wrap;';
+    const style='border:1px solid #e5e7eb;padding:10px 12px;text-align:left;vertical-align:top;white-space:pre-wrap;';
     const header=['', 'Ni-Zn','VRLA'];header[0]=t('对比项目','Comparison item');
-    const table=selectedRows.map(row=>`<tr><th scope="row" style="${style}background:#f8fafc;width:32%;font-weight:600;">${esc(row.label)}</th>${row.laValue===undefined?`<td colspan="2" style="${style}">${esc(String(row.znValue))}</td>`:`<td style="${style}${row.highlight?'background:#eff6ff;font-weight:650;':''}">${esc(String(row.znValue))}</td><td style="${style}${row.highlight?'background:#eff6ff;font-weight:650;':''}">${esc(String(row.laValue))}</td>`}</tr>`).join('');
-    document.getElementById('exportPreviewPaper').innerHTML=`<article class="comparison-report" style="font-family:Arial,'Microsoft YaHei',sans-serif;font-size:12px;color:#0f172a;background:#fff;line-height:1.6;"><header style="padding:22px;background:#1d4ed8;color:#fff;"><h2 style="font-size:19px;font-weight:700;margin:0 0 8px;">${esc(exportModalState.title)}</h2><p style="font-size:11px;margin:0;overflow-wrap:anywhere;">${esc(exportModalState.subTitle)}</p></header><div style="padding:12px 16px;background:#f8fafc;border-bottom:1px solid #d0d7de;">${esc(exportModalState.upsLabel)} · ${esc(t('同一工况 / 同一系数 / 同一电压窗口','Same duty / same factors / same voltage window'))}</div><table style="width:100%;border-collapse:collapse;table-layout:fixed;"><thead><tr>${header.map(h=>`<th style="${style}background:#1d4ed8;color:#fff;width:${h===header[0]?'32':'34'}%;">${esc(h)}</th>`).join('')}</tr></thead><tbody>${table}</tbody></table><footer style="padding:16px;background:#f8fafc;font-size:11px;color:#475569;">${esc(comparisonReportDisclaimer(lang))}</footer></article>`;
+    const table=selectedRows.map((row,idx)=>{const rowBg=idx%2===0?'#ffffff':'#f5f5f5';const hlBg=row.highlight?'background:#fff4e6;color:#9a3412;font-weight:700;':`background:${rowBg};`;return `<tr><th scope="row" style="${style}background:${rowBg};width:32%;font-weight:600;color:#334155;">${esc(row.label)}</th>${row.laValue===undefined?`<td colspan="2" style="${style}background:${rowBg};">${esc(String(row.znValue))}</td>`:`<td style="${style}${hlBg}">${esc(String(row.znValue))}</td><td style="${style}${hlBg}">${esc(String(row.laValue))}</td>`}</tr>`;}).join('');
+    document.getElementById('exportPreviewPaper').innerHTML=`<article class="comparison-report" style="font-family:Arial,'Microsoft YaHei',sans-serif;font-size:12px;color:#0f172a;background:#fff;line-height:1.6;"><header>${getReportLogoHtml(lang)}<div style="padding:18px 22px;background:linear-gradient(135deg,#dd5800 0%,#c84b00 100%);color:#fff;"><h2 style="font-size:19px;font-weight:700;margin:0 0 6px;">${esc(exportModalState.title)}</h2><p style="font-size:11px;margin:0;color:#ffedd5;overflow-wrap:anywhere;">${esc(exportModalState.subTitle)}</p></div></header><div style="padding:10px 16px;background:#f8f8f8;border-bottom:1px solid #e5e7eb;color:#475569;">${esc(exportModalState.upsLabel)} · ${esc(t('同一工况 / 同一系数 / 同一电压窗口','Same duty / same factors / same voltage window'))}</div><table style="width:100%;border-collapse:collapse;table-layout:fixed;"><thead><tr>${header.map(h=>`<th style="${style}background:#dd5800;color:#fff;border-color:#e5e7eb;width:${h===header[0]?'32':'34'}%;">${esc(h)}</th>`).join('')}</tr></thead><tbody>${table}</tbody></table><footer style="padding:14px 16px;background:#f8f8f8;border-top:1px solid #e5e7eb;font-size:11px;color:#64748b;">${esc(comparisonReportDisclaimer(lang))}</footer></article>`;
 }
 async function exportComparisonToExcel(title,subTitle,selectedRows,filename,lang) {
     const en=lang==='en',name=en?'Battery Comparison':'电池方案对比',head=[en?'Comparison item':'对比项目','Ni-Zn','VRLA'];
     if(window.ExcelJS){
         const wb=new window.ExcelJS.Workbook();wb.creator='Battery Configuration';wb.created=new Date();
-        const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:3}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
+        const ws=wb.addWorksheet(name,{views:[{state:'frozen',ySplit:4}],pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0}});
         ws.columns=[{width:34},{width:40},{width:40}];
-        ws.mergeCells('A1:C1');ws.getCell('A1').value=title;ws.getRow(1).height=38;
-        ws.mergeCells('A2:C2');ws.getCell('A2').value=subTitle;ws.getRow(2).height=36;
-        head.forEach((h,i)=>ws.getCell(3,i+1).value=h);ws.getRow(3).height=28;
-        selectedRows.forEach((r,i)=>{const n=i+4;ws.getCell(n,1).value=r.label;ws.getCell(n,2).value=String(r.znValue);if(r.laValue===undefined)ws.mergeCells(n,2,n,3);else ws.getCell(n,3).value=String(r.laValue);
+        ws.mergeCells('A1:C1');ws.getRow(1).height=46;
+        const logoB64=(en?BRAND_LOGOS.en:BRAND_LOGOS.zh).split(',')[1];
+        const logoId=wb.addImage({base64:logoB64,extension:'png'});
+        ws.addImage(logoId,{tl:{col:0.15,row:0.12},ext:{width:en?155:71,height:36}});
+        ws.mergeCells('A2:C2');ws.getCell('A2').value=title;ws.getRow(2).height=36;
+        ws.mergeCells('A3:C3');ws.getCell('A3').value=subTitle;ws.getRow(3).height=32;
+        head.forEach((h,i)=>ws.getCell(4,i+1).value=h);ws.getRow(4).height=28;
+        selectedRows.forEach((r,i)=>{const n=i+5;ws.getCell(n,1).value=r.label;ws.getCell(n,2).value=String(r.znValue);if(r.laValue===undefined)ws.mergeCells(n,2,n,3);else ws.getCell(n,3).value=String(r.laValue);
             const units=text=>[...String(text)].reduce((n,ch)=>n+(/[\u4e00-\u9fff]/.test(ch)?2:1),0);const longest=Math.max(units(r.label)/30,units(r.znValue)/(r.laValue===undefined?72:34),units(r.laValue??'')/34);ws.getRow(n).height=Math.max(26,Math.ceil(longest)*14+10);
-            if(r.highlight)for(let c=2;c<=3;c++)ws.getCell(n,c).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFEFF6FF'}};
         });
-        const n=selectedRows.length+4;ws.mergeCells(n,1,n,3);ws.getCell(n,1).value=comparisonReportDisclaimer(lang);ws.getRow(n).height=45;
-        ws.eachRow((row,r)=>row.eachCell({includeEmpty:true},(cell,c)=>{cell.font={name:'Arial',size:r===1?14:r<=3?11:10,bold:r===1||r===3||c===1||Boolean(selectedRows[r-4]?.highlight),color:{argb:r===1||r===3?'FFFFFFFF':'FF0F172A'}};cell.alignment={vertical:'middle',horizontal:'left',wrapText:true};cell.border={top:{style:'thin',color:{argb:'FFD0D7DE'}},bottom:{style:'thin',color:{argb:'FFD0D7DE'}},left:{style:'thin',color:{argb:'FFD0D7DE'}},right:{style:'thin',color:{argb:'FFD0D7DE'}}};if(r===1||r===3)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1D4ED8'}};else if(c===1||r===2)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8FAFC'}};}));
-        ws.pageSetup.printTitlesRow='1:3';ws.pageSetup.printArea=`A1:C${n}`;
+        const n=selectedRows.length+5;ws.mergeCells(n,1,n,3);ws.getCell(n,1).value=comparisonReportDisclaimer(lang);ws.getRow(n).height=45;
+        ws.eachRow((row,r)=>row.eachCell({includeEmpty:true},(cell,c)=>{const rowObj=selectedRows[r-5];const isHl=Boolean(rowObj?.highlight)&&c>=2&&r>=5&&r<n;cell.font={name:'Arial',size:r===2?14:r<=4?11:10,bold:r===2||r===4||c===1||isHl,color:{argb:r===2||r===4?'FFFFFFFF':isHl?'FF9A3412':'FF0F172A'}};cell.alignment={vertical:'middle',horizontal:'left',wrapText:true};cell.border=r===1?{bottom:{style:'medium',color:{argb:'FFDD5800'}}}:{top:{style:'thin',color:{argb:'FFE5E7EB'}},bottom:{style:'thin',color:{argb:'FFE5E7EB'}},left:{style:'thin',color:{argb:'FFE5E7EB'}},right:{style:'thin',color:{argb:'FFE5E7EB'}}};if(r===1)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};else if(r===2||r===4)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFDD5800'}};else if(r===3||r===n)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFF8F8F8'}};else if(isHl)cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF4E6'}};else cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:(r-5)%2===0?'FFFFFFFF':'FFF5F5F5'}};}));
+        ws.pageSetup.printTitlesRow='1:4';ws.pageSetup.printArea=`A1:C${n}`;
         triggerBlobDownload(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),filename);
     }else if(window.XLSX){
         const data=[[title,'',''],[subTitle,'',''],head,...selectedRows.map(r=>[r.label,String(r.znValue),r.laValue===undefined?'':String(r.laValue)]),[comparisonReportDisclaimer(lang),'','']];
@@ -3124,27 +3145,31 @@ function renderExportPreview() {
     const now = new Date();
     const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
 
-    const rowsHtml = selectedRows.map(row => {
+    const rowsHtml = selectedRows.map((row, idx) => {
+        const rowBg = idx % 2 === 0 ? '#ffffff' : '#f5f5f5';
         const valStyle = row.highlight
-            ? 'background:#fff3cd; color:#7c5200; font-weight:700;'
-            : 'background:#ffffff; color:#0f172a; font-weight:500;';
+            ? 'background:#fff4e6; color:#9a3412; font-weight:700;'
+            : `background:${rowBg}; color:#0f172a; font-weight:500;`;
         return `<tr>
-            <td style="padding:9px 16px; border:1px solid #d0d7de; font-size:12.5px; color:#334155; background:#f8fafc; font-weight:600; width:42%; text-align:left;">${row.label}</td>
-            <td style="padding:9px 16px; border:1px solid #d0d7de; font-size:12.5px; width:58%; text-align:left; ${valStyle}">${row.value}</td>
+            <td style="padding:9px 16px; border:1px solid #e5e7eb; font-size:12.5px; color:#334155; background:${rowBg}; font-weight:600; width:42%; text-align:left;">${row.label}</td>
+            <td style="padding:9px 16px; border:1px solid #e5e7eb; font-size:12.5px; width:58%; text-align:left; ${valStyle}">${row.value}</td>
         </tr>`;
     }).join('');
 
     paper.innerHTML = `
+        <!-- 品牌 Logo 顶栏 -->
+        ${getReportLogoHtml(lang)}
+
         <!-- 报表顶栏 -->
-        <div style="background:linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%); color:#ffffff; padding:18px 24px;">
+        <div style="background:linear-gradient(135deg, #dd5800 0%, #c84b00 100%); color:#ffffff; padding:16px 24px;">
             <div>
                 <h2 style="font-size:17px; font-weight:800; margin:0; line-height:1.3; letter-spacing:0.3px;">${exportModalState.title}</h2>
-                <p style="font-size:12px; margin:4px 0 0 0; color:#bfdbfe; font-weight:500;">${exportModalState.subTitle}</p>
+                <p style="font-size:12px; margin:4px 0 0 0; color:#ffedd5; font-weight:500;">${exportModalState.subTitle}</p>
             </div>
         </div>
 
         <!-- 报表元信息栏 -->
-        <div style="background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:8px 24px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b; font-family:'Microsoft YaHei', Arial, sans-serif;">
+        <div style="background:#f8f8f8; border-bottom:1px solid #e5e7eb; padding:8px 24px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#64748b; font-family:'Microsoft YaHei', Arial, sans-serif;">
             <span>${isEn ? 'Project Specification' : '项目口径'}: <strong style="color:#334155;">${exportModalState.upsLabel}</strong></span>
             <span>${isEn ? 'Date' : '日期'}: <strong style="color:#334155;">${dateStr}</strong></span>
         </div>
@@ -3153,8 +3178,8 @@ function renderExportPreview() {
         <table style="border-collapse:collapse; width:100%; margin:0;">
             <thead>
                 <tr>
-                    <th style="background:#1d4ed8; color:#ffffff; font-size:13px; font-weight:700; padding:11px 16px; text-align:left; border:1px solid #1d4ed8; width:42%;">${isEn ? 'Configuration Item (Item)' : '配置项目 (Item)'}</th>
-                    <th style="background:#1d4ed8; color:#ffffff; font-size:13px; font-weight:700; padding:11px 16px; text-align:left; border:1px solid #1d4ed8; width:58%;">${isEn ? 'Design Parameter (Value)' : '设计参数 (Value)'}</th>
+                    <th style="background:#dd5800; color:#ffffff; font-size:13px; font-weight:700; padding:11px 16px; text-align:left; border:1px solid #e5e7eb; width:42%;">${isEn ? 'Configuration Item (Item)' : '配置项目 (Item)'}</th>
+                    <th style="background:#dd5800; color:#ffffff; font-size:13px; font-weight:700; padding:11px 16px; text-align:left; border:1px solid #e5e7eb; width:58%;">${isEn ? 'Design Parameter (Value)' : '设计参数 (Value)'}</th>
                 </tr>
             </thead>
             <tbody>
@@ -3163,7 +3188,7 @@ function renderExportPreview() {
         </table>
 
         <!-- 报表底栏说明 -->
-        <div style="background:#f8fafc; border-top:1px solid #e2e8f0; padding:10px 24px; font-size:11px; color:#64748b; line-height:1.5;">
+        <div style="background:#f8f8f8; border-top:1px solid #e5e7eb; padding:10px 24px; font-size:11px; color:#64748b; line-height:1.5;">
             <strong>${isEn ? 'Technical Note: ' : '技术说明：'}</strong>${isEn ? 'Configuration parameters are strictly verified in accordance with manufacturer technical specifications and IEEE 485 international standards.' : '本配置表数据严格基于产品官方规格书与 IEEE 485 国际标准进行工程校核与自动验算。'}
         </div>
     `;
@@ -3233,68 +3258,82 @@ async function exportToExcel(title, subTitle, selectedRows, filename, targetLang
         });
 
         const borderThin = {
-            top: { style: 'thin', color: { argb: 'FFD0D7DE' } },
-            left: { style: 'thin', color: { argb: 'FFD0D7DE' } },
-            bottom: { style: 'thin', color: { argb: 'FFD0D7DE' } },
-            right: { style: 'thin', color: { argb: 'FFD0D7DE' } }
+            top: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+            left: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+            bottom: { style: 'thin', color: { argb: 'FFE5E7EB' } },
+            right: { style: 'thin', color: { argb: 'FFE5E7EB' } }
         };
 
-        // Row 1: Main Title
+        // Row 1: Brand Logo
         ws.mergeCells('A1:B1');
-        const titleCell = ws.getCell('A1');
+        const logoCell = ws.getCell('A1');
+        logoCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+        logoCell.border = { bottom: { style: 'medium', color: { argb: 'FFDD5800' } } };
+        ws.getRow(1).height = 46;
+        const logoBase64 = (isEn ? BRAND_LOGOS.en : BRAND_LOGOS.zh).split(',')[1];
+        const logoId = wb.addImage({ base64: logoBase64, extension: 'png' });
+        ws.addImage(logoId, {
+            tl: { col: 0.15, row: 0.12 },
+            ext: { width: isEn ? 155 : 71, height: 36 }
+        });
+
+        // Row 2: Main Title
+        ws.mergeCells('A2:B2');
+        const titleCell = ws.getCell('A2');
         titleCell.value = title || (isEn ? 'Ni-Zn Battery System Configuration Solution' : '锌镍电池系统配置方案');
         titleCell.font = { name: 'Microsoft YaHei', size: 14, bold: true, color: { argb: 'FFFFFFFF' } };
-        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+        titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDD5800' } };
         titleCell.alignment = { vertical: 'middle', horizontal: 'center' };
-        ws.getRow(1).height = 36;
+        ws.getRow(2).height = 36;
 
-        // Row 2: Subtitle & Date
-        ws.mergeCells('A2:B2');
-        const metaCell = ws.getCell('A2');
+        // Row 3: Subtitle & Date
+        ws.mergeCells('A3:B3');
+        const metaCell = ws.getCell('A3');
         const now = new Date();
         const dateStr = now.getFullYear() + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + String(now.getDate()).padStart(2,'0');
         metaCell.value = `${subTitle ? subTitle + '   |   ' : ''}${dateLabel}${dateStr}`;
         metaCell.font = { name: 'Microsoft YaHei', size: 9.5, color: { argb: 'FF475569' } };
-        metaCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF1F5F9' } };
+        metaCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8F8F8' } };
         metaCell.alignment = { vertical: 'middle', horizontal: 'center' };
         metaCell.border = borderThin;
-        ws.getRow(2).height = 22;
+        ws.getRow(3).height = 22;
 
-        // Row 3: Table Header
-        const thA = ws.getCell('A3');
+        // Row 4: Table Header
+        const thA = ws.getCell('A4');
         thA.value = colItemName;
         thA.font = { name: 'Microsoft YaHei', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-        thA.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+        thA.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDD5800' } };
         thA.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
         thA.border = borderThin;
 
-        const thB = ws.getCell('B3');
+        const thB = ws.getCell('B4');
         thB.value = colValName;
         thB.font = { name: 'Microsoft YaHei', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
-        thB.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF1D4ED8' } };
+        thB.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDD5800' } };
         thB.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
         thB.border = borderThin;
-        ws.getRow(3).height = 26;
+        ws.getRow(4).height = 26;
 
         // Data Rows
         selectedRows.forEach((row, idx) => {
-            const rowNum = 4 + idx;
+            const rowNum = 5 + idx;
+            const zebraBg = idx % 2 === 0 ? 'FFFFFFFF' : 'FFF5F5F5';
             const cellA = ws.getCell(`A${rowNum}`);
             const cellB = ws.getCell(`B${rowNum}`);
 
             cellA.value = row.label;
             cellA.font = { name: 'Microsoft YaHei', size: 10, bold: row.highlight, color: { argb: 'FF334155' } };
-            cellA.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFF8FAFC' } };
+            cellA.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zebraBg } };
             cellA.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
             cellA.border = borderThin;
 
             cellB.value = row.value;
             if (row.highlight) {
-                cellB.font = { name: 'Microsoft YaHei', size: 10, bold: true, color: { argb: 'FF7C5200' } };
-                cellB.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3CD' } };
+                cellB.font = { name: 'Microsoft YaHei', size: 10, bold: true, color: { argb: 'FF9A3412' } };
+                cellB.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF4E6' } };
             } else {
                 cellB.font = { name: 'Microsoft YaHei', size: 10, color: { argb: 'FF0F172A' } };
-                cellB.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFFFF' } };
+                cellB.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: zebraBg } };
             }
             cellB.alignment = { vertical: 'middle', horizontal: 'left', indent: 1 };
             cellB.border = borderThin;
@@ -3751,6 +3790,16 @@ function recalculate() {
         if (!vv.chargeInRange) { cWarn.textContent = '> UPS 上限 ' + fmt(vv.upsVoltageUpper,1) + 'V'; cWarn.classList.remove('hidden'); }
         else { cWarn.classList.add('hidden'); }
     }
+
+    // 正常情况隐藏红色辅助提示，超过电压/节数/查表边界时显示
+    const cellMultipleIssue = (inputs.cellsPerString % 8 !== 0) || (inputs.blocksPerGroup > 0 && inputs.cellsPerString !== inputs.blocksPerGroup * 8);
+    const epvBoundaryIssue = !bothOk || Boolean(r && r.epvWarning);
+    const setHintVisible = (id, show) => { const el = document.getElementById(id); if (el) el.classList.toggle('hidden', !show); };
+    setHintVisible('hintSysVolt', !bothOk);
+    setHintVisible('hintUpsRangeEdit', !bothOk);
+    setHintVisible('hintEpvBlock', epvBoundaryIssue);
+    setHintVisible('hintAutoCells', !bothOk || cellMultipleIssue);
+    setHintVisible('hintBlocksPerGroup', !bothOk || cellMultipleIssue);
 
     lucide.createIcons();
 
@@ -6097,7 +6146,7 @@ try { currentLang = localStorage.getItem(LANG_KEY) || 'zh'; } catch (e) {}
 
 const I18N = {
     zh: {
-        app_title: 'gerchamp国际业务部锌镍电池配置计算网页',
+        app_title: '杭州华塑科技锌镍电池配置计算网页',
         app_subtitle: 'Sizing Calculator — 基于手动配置的实时校验与满足率测算',
         ai_toggle: 'AI 辅助分析',
         tab_power: '<span>⚡</span> 功率验证模式',
@@ -6324,10 +6373,11 @@ function applyLanguage(lang) {
     document.documentElement.lang = isEn ? 'en' : 'zh-CN';
     document.title = isEn
         ? "gerchamp International Business Department Ni-Zn Battery Configuration Calculator"
-        : "gerchamp国际业务部锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator";
+        : "杭州华塑科技锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator";
 
     const label = document.getElementById('langPickerLabel');
     if (label) label.textContent = isEn ? 'English' : '中文';
+    if (typeof updateCalcStepsToggleUI === 'function') updateCalcStepsToggleUI();
 
     document.querySelectorAll('#langMenu .theme-item').forEach(el => {
         el.classList.toggle('current', el.dataset.langId === currentLang);
@@ -6583,6 +6633,32 @@ function initLanguageEvents() {
                 menu.classList.remove('open');
             }
         });
+    }
+    const calcStepsBtn = document.getElementById('toggleCalcStepsBtn');
+    if (calcStepsBtn) {
+        calcStepsBtn.onclick = function () {
+            showCalcSteps = !showCalcSteps;
+            document.body.classList.toggle('show-calc-steps', showCalcSteps);
+            updateCalcStepsToggleUI();
+        };
+    }
+    updateCalcStepsToggleUI();
+}
+
+let showCalcSteps = false;
+function updateCalcStepsToggleUI() {
+    const btn = document.getElementById('toggleCalcStepsBtn');
+    const lbl = document.getElementById('toggleCalcStepsLabel');
+    const isEn = (typeof currentLang !== 'undefined' && currentLang === 'en');
+    if (btn) {
+        btn.setAttribute('aria-pressed', showCalcSteps ? 'true' : 'false');
+        btn.style.borderColor = showCalcSteps ? 'rgb(var(--c-accent))' : '';
+        btn.title = isEn ? 'Show or hide calculation steps below each metric' : '显示或隐藏各数据下方的计算步骤';
+    }
+    if (lbl) {
+        lbl.textContent = showCalcSteps
+            ? (isEn ? 'Hide Steps' : '隐藏计算步骤')
+            : (isEn ? 'Show Steps' : '显示计算步骤');
     }
 }
 
