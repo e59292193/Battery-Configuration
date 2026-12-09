@@ -32,7 +32,10 @@ console.log('  ✓ 顶部语言切换器与导出模态框双语设置器 DOM �
 // 品牌与 AI 入口回归：隐藏入口，但保留 AI 实现；旧的展开记忆不能打开侧栏。
 assert.ok(!html.includes('id="aiToggleBtn"'), 'AI 辅助分析入口必须移除');
 assert.ok(html.includes('id="aiSidebar"'), 'AI 侧边栏实现必须保留');
-assert.ok(!html.includes('Jayden'), '当前页面及语言词条不能残留旧品牌');
+assert.ok(!html.includes('Jayden的'), '当前页面及语言词条不能残留旧品牌');
+assert.ok(html.includes('id="contactDevBtn"'), '顶部导航栏必须包含联系开发者按钮 id="contactDevBtn"');
+assert.ok(html.includes('id="contactDevModal"'), '页面必须包含联系开发者弹窗 id="contactDevModal"');
+assert.ok(html.includes('jayden@gerchamp.com'), '联系开发者弹窗必须包含开发者邮箱 jayden@gerchamp.com');
 assert.ok(html.includes('<title>杭州华塑科技锌镍电池配置计算网页 | Ni-Zn Battery Configuration Calculator</title>'));
 assert.ok(html.includes("app_title: '杭州华塑科技锌镍电池配置计算网页'"));
 assert.ok(html.includes('app_title: "gerchamp International Business Department Ni-Zn Battery Configuration Calculator"'));
